@@ -23,9 +23,7 @@ import java.net.URISyntaxException;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 
-import org.apache.http.client.HttpClient;
-import org.apache.http.client.utils.URIBuilder;
-import org.apache.http.impl.client.HttpClientBuilder;
+
 import org.mitre.openid.connect.config.ServerConfiguration;
 import org.mitre.openid.connect.config.ServerConfiguration.UserInfoTokenMethod;
 import org.mitre.openid.connect.model.DefaultUserInfo;
@@ -35,10 +33,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.client.ClientHttpRequest;
-import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
+
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import com.google.common.base.Strings;
 import com.google.common.cache.CacheBuilder;
@@ -63,14 +62,10 @@ public class UserInfoFetcher {
 	private LoadingCache<PendingOIDCAuthenticationToken, UserInfo> cache;
 
 	public UserInfoFetcher() {
-		this(HttpClientBuilder.create().useSystemProperties().build());
-	}
-
-	public UserInfoFetcher(HttpClient httpClient) {
 		cache = CacheBuilder.newBuilder()
 				.expireAfterWrite(1, TimeUnit.HOURS) // expires 1 hour after fetch
 				.maximumSize(100)
-				.build(new UserInfoLoader(httpClient));
+				.build(new UserInfoLoader());
 	}
 
 	public UserInfo loadUserInfo(final PendingOIDCAuthenticationToken token) {
@@ -85,11 +80,6 @@ public class UserInfoFetcher {
 
 
 	private class UserInfoLoader extends CacheLoader<PendingOIDCAuthenticationToken, UserInfo> {
-		private HttpComponentsClientHttpRequestFactory factory;
-
-		UserInfoLoader(HttpClient httpClient) {
-			this.factory = new HttpComponentsClientHttpRequestFactory(httpClient);
-		}
 
 		@Override
 		public UserInfo load(final PendingOIDCAuthenticationToken token) throws URISyntaxException {
@@ -109,7 +99,7 @@ public class UserInfoFetcher {
 			String userInfoString = null;
 
 			if (serverConfiguration.getUserInfoTokenMethod() == null || serverConfiguration.getUserInfoTokenMethod().equals(UserInfoTokenMethod.HEADER)) {
-				RestTemplate restTemplate = new RestTemplate(factory) {
+				RestTemplate restTemplate = new RestTemplate() {
 
 					@Override
 					protected ClientHttpRequest createRequest(URI url, HttpMethod method) throws IOException {
@@ -125,14 +115,14 @@ public class UserInfoFetcher {
 				MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
 				form.add("access_token", token.getAccessTokenValue());
 
-				RestTemplate restTemplate = new RestTemplate(factory);
+				RestTemplate restTemplate = new RestTemplate();
 				userInfoString = restTemplate.postForObject(serverConfiguration.getUserInfoUri(), form, String.class);
 			} else if (serverConfiguration.getUserInfoTokenMethod().equals(UserInfoTokenMethod.QUERY)) {
-				URIBuilder builder = new URIBuilder(serverConfiguration.getUserInfoUri());
-				builder.setParameter("access_token",  token.getAccessTokenValue());
+				UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(serverConfiguration.getUserInfoUri());
+				builder.queryParam("access_token",  token.getAccessTokenValue());
 
-				RestTemplate restTemplate = new RestTemplate(factory);
-				userInfoString = restTemplate.getForObject(builder.toString(), String.class);
+				RestTemplate restTemplate = new RestTemplate();
+				userInfoString = restTemplate.getForObject(builder.build().toUriString(), String.class);
 			}
 
 

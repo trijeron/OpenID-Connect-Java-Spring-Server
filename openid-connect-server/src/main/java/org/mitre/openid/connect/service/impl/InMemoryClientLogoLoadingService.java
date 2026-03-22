@@ -21,11 +21,6 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 
 import org.apache.commons.io.IOUtils;
-import org.apache.http.HttpEntity;
-import org.apache.http.HttpResponse;
-import org.apache.http.client.HttpClient;
-import org.apache.http.client.methods.HttpGet;
-import org.apache.http.impl.client.HttpClientBuilder;
 import org.mitre.oauth2.model.ClientDetailsEntity;
 import org.mitre.openid.connect.model.CachedImage;
 import org.mitre.openid.connect.service.ClientLogoLoadingService;
@@ -35,6 +30,8 @@ import com.google.common.base.Strings;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.client.RestTemplate;
 import com.google.common.util.concurrent.UncheckedExecutionException;
 
 /**
@@ -84,15 +81,9 @@ public class InMemoryClientLogoLoadingService implements ClientLogoLoadingServic
 	 *
 	 */
 	public class ClientLogoFetcher extends CacheLoader<ClientDetailsEntity, CachedImage> {
-		private HttpClient httpClient;
+		private RestTemplate restTemplate = new RestTemplate();
 
-		public ClientLogoFetcher() {
-			this(HttpClientBuilder.create().useSystemProperties().build());
-		}
 
-		public ClientLogoFetcher(HttpClient httpClient) {
-			this.httpClient = httpClient;
-		}
 
 		/* (non-Javadoc)
 		 * @see com.google.common.cache.CacheLoader#load(java.lang.Object)
@@ -100,15 +91,15 @@ public class InMemoryClientLogoLoadingService implements ClientLogoLoadingServic
 		@Override
 		public CachedImage load(ClientDetailsEntity key) throws Exception {
 			try {
-				HttpResponse response = httpClient.execute(new HttpGet(key.getLogoUri()));
+				ResponseEntity<byte[]> response = restTemplate.getForEntity(key.getLogoUri(), byte[].class);
 
-				HttpEntity entity = response.getEntity();
+				
 
 				CachedImage image = new CachedImage();
 
-				image.setContentType(entity.getContentType().getValue());
-				image.setLength(entity.getContentLength());
-				image.setData(IOUtils.toByteArray(entity.getContent()));
+				image.setContentType(response.getHeaders().getContentType().toString());
+				image.setLength(response.getBody().length);
+				image.setData(response.getBody());
 
 				return image;
 			} catch (IOException e) {

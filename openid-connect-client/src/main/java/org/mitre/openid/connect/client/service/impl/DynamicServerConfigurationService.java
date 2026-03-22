@@ -31,13 +31,10 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.ExecutionException;
 
-import org.apache.http.client.HttpClient;
-import org.apache.http.impl.client.HttpClientBuilder;
 import org.mitre.openid.connect.client.service.ServerConfigurationService;
 import org.mitre.openid.connect.config.ServerConfiguration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.web.client.RestTemplate;
 
@@ -70,12 +67,11 @@ public class DynamicServerConfigurationService implements ServerConfigurationSer
 	private Set<String> blacklist = new HashSet<>();
 
 	public DynamicServerConfigurationService() {
-		this(HttpClientBuilder.create().useSystemProperties().build());
+		servers = CacheBuilder.newBuilder().build(new OpenIDConnectServiceConfigurationFetcher());
 	}
 
-	public DynamicServerConfigurationService(HttpClient httpClient) {
-		// initialize the cache
-		servers = CacheBuilder.newBuilder().build(new OpenIDConnectServiceConfigurationFetcher(httpClient));
+	public DynamicServerConfigurationService(Object ignored) {
+		this();
 	}
 
 	/**
@@ -131,17 +127,14 @@ public class DynamicServerConfigurationService implements ServerConfigurationSer
 	 *
 	 */
 	private class OpenIDConnectServiceConfigurationFetcher extends CacheLoader<String, ServerConfiguration> {
-		private HttpComponentsClientHttpRequestFactory httpFactory;
+		private RestTemplate restTemplate = new RestTemplate();
 		private JsonParser parser = new JsonParser();
 
-		OpenIDConnectServiceConfigurationFetcher(HttpClient httpClient) {
-			this.httpFactory = new HttpComponentsClientHttpRequestFactory(httpClient);
+		OpenIDConnectServiceConfigurationFetcher() {
 		}
 
 		@Override
 		public ServerConfiguration load(String issuer) throws Exception {
-			RestTemplate restTemplate = new RestTemplate(httpFactory);
-
 			// data holder
 			ServerConfiguration conf = new ServerConfiguration();
 

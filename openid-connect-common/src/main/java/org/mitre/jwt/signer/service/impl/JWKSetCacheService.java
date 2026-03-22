@@ -23,15 +23,12 @@ package org.mitre.jwt.signer.service.impl;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 
-import org.apache.http.client.HttpClient;
-import org.apache.http.impl.client.HttpClientBuilder;
 import org.mitre.jose.keystore.JWKSetKeyStore;
 import org.mitre.jwt.encryption.service.JWTEncryptionAndDecryptionService;
 import org.mitre.jwt.encryption.service.impl.DefaultJWTEncryptionAndDecryptionService;
 import org.mitre.jwt.signer.service.JWTSigningAndValidationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
@@ -69,11 +66,11 @@ public class JWKSetCacheService {
 		this.validators = CacheBuilder.newBuilder()
 				.expireAfterWrite(1, TimeUnit.HOURS) // expires 1 hour after fetch
 				.maximumSize(100)
-				.build(new JWKSetVerifierFetcher(HttpClientBuilder.create().useSystemProperties().build()));
+				.build(new JWKSetVerifierFetcher());
 		this.encrypters = CacheBuilder.newBuilder()
 				.expireAfterWrite(1, TimeUnit.HOURS) // expires 1 hour after fetch
 				.maximumSize(100)
-				.build(new JWKSetEncryptorFetcher(HttpClientBuilder.create().useSystemProperties().build()));
+				.build(new JWKSetEncryptorFetcher());
 	}
 
 	/**
@@ -105,12 +102,10 @@ public class JWKSetCacheService {
 	 *
 	 */
 	private class JWKSetVerifierFetcher extends CacheLoader<String, JWTSigningAndValidationService> {
-		private HttpComponentsClientHttpRequestFactory httpFactory;
 		private RestTemplate restTemplate;
 
-		JWKSetVerifierFetcher(HttpClient httpClient) {
-			this.httpFactory = new HttpComponentsClientHttpRequestFactory(httpClient);
-			this.restTemplate = new RestTemplate(httpFactory);
+		JWKSetVerifierFetcher() {
+			this.restTemplate = new RestTemplate();
 		}
 
 		/**
@@ -135,12 +130,10 @@ public class JWKSetCacheService {
 	 *
 	 */
 	private class JWKSetEncryptorFetcher extends CacheLoader<String, JWTEncryptionAndDecryptionService> {
-		private HttpComponentsClientHttpRequestFactory httpFactory;
 		private RestTemplate restTemplate;
 
-		public JWKSetEncryptorFetcher(HttpClient httpClient) {
-			this.httpFactory = new HttpComponentsClientHttpRequestFactory(httpClient);
-			this.restTemplate = new RestTemplate(httpFactory);
+		public JWKSetEncryptorFetcher() {
+			this.restTemplate = new RestTemplate();
 		}
 
 		/* (non-Javadoc)

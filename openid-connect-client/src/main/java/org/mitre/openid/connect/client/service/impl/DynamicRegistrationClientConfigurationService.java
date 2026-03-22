@@ -24,8 +24,6 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.ExecutionException;
 
-import org.apache.http.client.HttpClient;
-import org.apache.http.impl.client.HttpClientBuilder;
 import org.mitre.oauth2.model.RegisteredClient;
 import org.mitre.openid.connect.ClientDetailsEntityJsonProcessor;
 import org.mitre.openid.connect.client.service.ClientConfigurationService;
@@ -37,7 +35,6 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
-import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.oauth2.common.OAuth2AccessToken;
 import org.springframework.security.oauth2.common.exceptions.InvalidClientException;
@@ -73,11 +70,7 @@ public class DynamicRegistrationClientConfigurationService implements ClientConf
 	private Set<String> blacklist = new HashSet<>();
 
 	public DynamicRegistrationClientConfigurationService() {
-		this(HttpClientBuilder.create().useSystemProperties().build());
-	}
-
-	public DynamicRegistrationClientConfigurationService(HttpClient httpClient) {
-		clients = CacheBuilder.newBuilder().build(new DynamicClientRegistrationLoader(httpClient));
+		clients = CacheBuilder.newBuilder().build(new DynamicClientRegistrationLoader());
 	}
 
 	@Override
@@ -173,20 +166,11 @@ public class DynamicRegistrationClientConfigurationService implements ClientConf
 	 *
 	 */
 	public class DynamicClientRegistrationLoader extends CacheLoader<ServerConfiguration, RegisteredClient> {
-		private HttpComponentsClientHttpRequestFactory httpFactory;
 		private Gson gson = new Gson(); // note that this doesn't serialize nulls by default
-
-		public DynamicClientRegistrationLoader() {
-			this(HttpClientBuilder.create().useSystemProperties().build());
-		}
-
-		public DynamicClientRegistrationLoader(HttpClient httpClient) {
-			this.httpFactory = new HttpComponentsClientHttpRequestFactory(httpClient);
-		}
 
 		@Override
 		public RegisteredClient load(ServerConfiguration serverConfig) throws Exception {
-			RestTemplate restTemplate = new RestTemplate(httpFactory);
+			RestTemplate restTemplate = new RestTemplate();
 
 
 			RegisteredClient knownClient = registeredClientService.getByIssuer(serverConfig.getIssuer());

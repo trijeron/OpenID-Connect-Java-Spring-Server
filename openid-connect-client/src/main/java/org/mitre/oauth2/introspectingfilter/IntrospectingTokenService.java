@@ -28,8 +28,6 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-import org.apache.http.client.HttpClient;
-import org.apache.http.impl.client.HttpClientBuilder;
 import org.mitre.oauth2.introspectingfilter.service.IntrospectionAuthorityGranter;
 import org.mitre.oauth2.introspectingfilter.service.IntrospectionConfigurationService;
 import org.mitre.oauth2.introspectingfilter.service.impl.SimpleIntrospectionAuthorityGranter;
@@ -38,7 +36,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.client.ClientHttpRequest;
-import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.oauth2.common.OAuth2AccessToken;
@@ -74,15 +71,7 @@ public class IntrospectingTokenService implements ResourceServerTokenServices {
 	private boolean cacheNonExpiringTokens = false;
 	private boolean cacheTokens = true;
 
-	private HttpComponentsClientHttpRequestFactory factory;
-
-	public IntrospectingTokenService() {
-		this(HttpClientBuilder.create().useSystemProperties().build());
-	}
-
-	public IntrospectingTokenService(HttpClient httpClient) {
-		this.factory = new HttpComponentsClientHttpRequestFactory(httpClient);
-	}
+private RestTemplate restTemplate = new RestTemplate();
 
 	// Inner class to store in the hash map
 	private class TokenCacheObject {
@@ -289,7 +278,7 @@ public class IntrospectingTokenService implements ResourceServerTokenServices {
 
 		if (SECRET_BASIC.equals(client.getTokenEndpointAuthMethod())){
 			// use BASIC auth if configured to do so
-			restTemplate = new RestTemplate(factory) {
+			restTemplate = restTemplate {
 
 				@Override
 				protected ClientHttpRequest createRequest(URI url, HttpMethod method) throws IOException {
@@ -300,7 +289,7 @@ public class IntrospectingTokenService implements ResourceServerTokenServices {
 				}
 			};
 		} else {  //Alternatively use form based auth
-			restTemplate = new RestTemplate(factory);
+			restTemplate = restTemplate;
 
 			form.add("client_id", clientId);
 			form.add("client_secret", clientSecret);

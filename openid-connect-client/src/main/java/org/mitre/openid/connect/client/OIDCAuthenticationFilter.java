@@ -33,14 +33,12 @@ import java.util.Date;
 import java.util.Map;
 import java.util.UUID;
 
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
-import org.apache.http.client.HttpClient;
-import org.apache.http.client.config.RequestConfig;
-import org.apache.http.impl.client.HttpClientBuilder;
+
 import org.mitre.jwt.signer.service.JWTSigningAndValidationService;
 import org.mitre.jwt.signer.service.impl.JWKSetCacheService;
 import org.mitre.jwt.signer.service.impl.SymmetricKeyJWTValidatorCacheService;
@@ -58,7 +56,7 @@ import org.mitre.openid.connect.model.PendingOIDCAuthenticationToken;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.client.ClientHttpRequest;
-import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
+
 import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
@@ -119,9 +117,6 @@ public class OIDCAuthenticationFilter extends AbstractAuthenticationProcessingFi
 	// signer based on keypair for this client (for outgoing auth requests)
 	@Autowired(required=false)
 	private JWTSigningAndValidationService authenticationSignerService;
-
-	@Autowired(required=false)
-	private HttpClient httpClient;
 
 	/*
 	 * Modular services to build out client filter.
@@ -344,22 +339,11 @@ public class OIDCAuthenticationFilter extends AbstractAuthenticationProcessingFi
 
 		// Handle Token Endpoint interaction
 
-		if(httpClient == null) {
-			httpClient = HttpClientBuilder.create()
-					.useSystemProperties()
-					.setDefaultRequestConfig(RequestConfig.custom()
-							.setSocketTimeout(httpSocketTimeout)
-							.build())
-					.build();
-		}
-
-		HttpComponentsClientHttpRequestFactory factory = new HttpComponentsClientHttpRequestFactory(httpClient);
-
 		RestTemplate restTemplate;
 
 		if (SECRET_BASIC.equals(clientConfig.getTokenEndpointAuthMethod())){
 			// use BASIC auth if configured to do so
-			restTemplate = new RestTemplate(factory) {
+			restTemplate = new RestTemplate() {
 
 				@Override
 				protected ClientHttpRequest createRequest(URI url, HttpMethod method) throws IOException {
@@ -374,7 +358,7 @@ public class OIDCAuthenticationFilter extends AbstractAuthenticationProcessingFi
 			};
 		} else {
 			// we're not doing basic auth, figure out what other flavor we have
-			restTemplate = new RestTemplate(factory);
+			restTemplate = new RestTemplate();
 
 			if (SECRET_JWT.equals(clientConfig.getTokenEndpointAuthMethod()) || PRIVATE_KEY.equals(clientConfig.getTokenEndpointAuthMethod())) {
 				// do a symmetric secret signed JWT for auth
