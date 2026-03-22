@@ -278,7 +278,7 @@ private RestTemplate restTemplate = new RestTemplate();
 
 		if (SECRET_BASIC.equals(client.getTokenEndpointAuthMethod())){
 			// use BASIC auth if configured to do so
-			restTemplate = restTemplate {
+			restTemplate = new RestTemplate() {
 
 				@Override
 				protected ClientHttpRequest createRequest(URI url, HttpMethod method) throws IOException {
@@ -289,7 +289,7 @@ private RestTemplate restTemplate = new RestTemplate();
 				}
 			};
 		} else {  //Alternatively use form based auth
-			restTemplate = restTemplate;
+			restTemplate = new RestTemplate();
 
 			form.add("client_id", clientId);
 			form.add("client_secret", clientSecret);
