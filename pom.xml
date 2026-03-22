@@ -38,6 +38,7 @@
 		</license>
 	</licenses>
 	<modules>
+		<module>openid-connect-oauth2-compat</module>
 		<module>openid-connect-common</module>
 		<module>openid-connect-client</module>
 		<module>openid-connect-server</module>
@@ -70,8 +71,8 @@
 	</mailingLists>
 
 	<properties>
-		<java-version>11</java-version>
-		<org.slf4j-version>1.7.25</org.slf4j-version>
+		<java-version>21</java-version>
+		<org.slf4j-version>2.0.16</org.slf4j-version>
 	</properties>
 	<description>A reference implementation of OpenID Connect (http://openid.net/connect/), OAuth 2.0, and UMA built on top of Java, Spring, and Spring Security. The project contains a fully functioning server, client, and utility library.</description>
 	<url>https://github.com/mitreid-connect</url>
@@ -116,7 +117,10 @@
 				<plugin>
 					<groupId>org.apache.maven.plugins</groupId>
 					<artifactId>maven-compiler-plugin</artifactId>
-					<version>3.6.1</version>
+					<version>3.13.0</version>
+				<configuration>
+					<release>${java-version}</release>
+				</configuration>
 				</plugin>
 				<plugin>
 					<groupId>org.eclipse.jetty</groupId>
@@ -365,7 +369,7 @@
 			<dependency>
 				<groupId>org.springframework</groupId>
 				<artifactId>spring-framework-bom</artifactId>
-				<version>5.3.9</version>
+				<version>7.0.6</version>
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>
@@ -374,62 +378,57 @@
 			<dependency>
 				<groupId>com.fasterxml.jackson.core</groupId>
 				<artifactId>jackson-databind</artifactId>
-				<version>2.9.8</version>
+				<version>2.17.2</version>
 			</dependency>
 			<dependency>
 				<groupId>com.fasterxml.jackson.core</groupId>
 				<artifactId>jackson-annotations</artifactId>
-				<version>2.9.8</version>
+				<version>2.17.2</version>
 			</dependency>
 
 			<!-- Spring Security -->
 			<dependency>
 				<groupId>org.springframework.security</groupId>
 				<artifactId>spring-security-bom</artifactId>
-				<version>5.5.2</version>
+				<version>7.0.4</version>
 				<type>pom</type>
 				<scope>import</scope>
-			</dependency>
-			<dependency>
-				<groupId>org.springframework.security.oauth</groupId>
-				<artifactId>spring-security-oauth2</artifactId>
-				<version>2.1.0.RELEASE</version>
 			</dependency>
 
 			<!-- Servlet -->
 			<dependency>
-				<groupId>javax.servlet</groupId>
-				<artifactId>jstl</artifactId>
-				<version>1.2</version>
+				<groupId>jakarta.servlet.jsp.jstl</groupId>
+			<artifactId>jakarta.jstl-api</artifactId>
+			<version>3.0.0</version>
 			</dependency>
 			<dependency>
-				<groupId>javax.servlet</groupId>
-				<artifactId>servlet-api</artifactId>
-				<version>2.5</version>
+				<groupId>jakarta.servlet</groupId>
+			<artifactId>jakarta.servlet-api</artifactId>
+			<version>6.1.0</version>
 				<scope>provided</scope>
 			</dependency>
 			<dependency>
-				<groupId>javax.servlet.jsp</groupId>
-				<artifactId>jsp-api</artifactId>
-				<version>2.1</version>
+				<groupId>jakarta.servlet.jsp</groupId>
+			<artifactId>jakarta.servlet.jsp-api</artifactId>
+			<version>4.0.0</version>
 				<scope>provided</scope>
 			</dependency>
 
 			<!-- Database -->
 			<dependency>
-				<groupId>mysql</groupId>
-				<artifactId>mysql-connector-java</artifactId>
-				<version>5.1.42</version>
+				<groupId>com.mysql</groupId>
+				<artifactId>mysql-connector-j</artifactId>
+				<version>8.2.0</version>
 			</dependency>
 			<dependency>
 				<groupId>org.hsqldb</groupId>
 				<artifactId>hsqldb</artifactId>
-				<version>2.3.4</version>
+				<version>2.7.3</version>
 			</dependency>
 			<dependency>
 				<groupId>org.postgresql</groupId>
 				<artifactId>postgresql</artifactId>
-				<version>42.0.0.jre7</version>
+				<version>42.7.2</version>
 			</dependency>
 			<dependency>
 				<groupId>com.oracle</groupId>
@@ -439,17 +438,17 @@
 			<dependency>
 				<groupId>org.eclipse.persistence</groupId>
 				<artifactId>org.eclipse.persistence.jpa</artifactId>
-				<version>2.7.4</version>
+				<version>4.0.4</version>
 			</dependency>
 			<dependency>
-				<groupId>org.eclipse.persistence</groupId>
-				<artifactId>javax.persistence</artifactId>
-				<version>2.2.1</version>
+				<groupId>jakarta.persistence</groupId>
+			<artifactId>jakarta.persistence-api</artifactId>
+			<version>3.2.0</version>
 			</dependency>
 			<dependency>
 				<groupId>com.zaxxer</groupId>
 				<artifactId>HikariCP</artifactId>
-				<version>2.6.1</version>
+				<version>5.1.0</version>
 			</dependency>
 
 
@@ -459,53 +458,22 @@
 				<artifactId>slf4j-api</artifactId>
 				<version>${org.slf4j-version}</version>
 			</dependency>
-			<dependency>
-				<groupId>org.slf4j</groupId>
-				<artifactId>slf4j-jdk14</artifactId>
-				<scope>test</scope>
-				<version>${org.slf4j-version}</version>
-			</dependency>
-			<dependency>
+		<dependency>
 				<groupId>org.slf4j</groupId>
 				<artifactId>jcl-over-slf4j</artifactId>
 				<version>${org.slf4j-version}</version>
 			</dependency>
+		<dependency>
+			<groupId>ch.qos.logback</groupId>
+			<artifactId>logback-classic</artifactId>
+			<version>1.5.12</version>
+			<scope>runtime</scope>
+		</dependency>
+		<!-- Test -->
 			<dependency>
-				<groupId>org.slf4j</groupId>
-				<artifactId>slf4j-log4j12</artifactId>
-				<version>${org.slf4j-version}</version>
-				<scope>runtime</scope>
-			</dependency>
-			<dependency>
-				<groupId>log4j</groupId>
-				<artifactId>log4j</artifactId>
-				<version>1.2.17</version>
-				<exclusions>
-					<exclusion>
-						<groupId>javax.mail</groupId>
-						<artifactId>mail</artifactId>
-					</exclusion>
-					<exclusion>
-						<groupId>javax.jms</groupId>
-						<artifactId>jms</artifactId>
-					</exclusion>
-					<exclusion>
-						<groupId>com.sun.jdmk</groupId>
-						<artifactId>jmxtools</artifactId>
-					</exclusion>
-					<exclusion>
-						<groupId>com.sun.jmx</groupId>
-						<artifactId>jmxri</artifactId>
-					</exclusion>
-				</exclusions>
-				<scope>runtime</scope>
-			</dependency>
-
-			<!-- Test -->
-			<dependency>
-				<groupId>junit</groupId>
-				<artifactId>junit</artifactId>
-				<version>4.12</version>
+				<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter</artifactId>
+			<version>5.11.0</version>
 				<scope>test</scope>
 			</dependency>
 			<dependency>
@@ -516,8 +484,8 @@
 			</dependency>
 			<dependency>
 				<groupId>org.mockito</groupId>
-				<artifactId>mockito-all</artifactId>
-				<version>1.9.5</version>
+			<artifactId>mockito-core</artifactId>
+			<version>5.12.0</version>
 				<scope>test</scope>
 			</dependency>
 			<!-- MITREid Connect components -->
@@ -559,6 +527,11 @@
 				<version>${project.version}</version>
 				<type>war</type>
 			</dependency>
+		<dependency>
+			<groupId>org.mitre</groupId>
+			<artifactId>openid-connect-oauth2-compat</artifactId>
+			<version>${project.version}</version>
+		</dependency>
 
 			<!-- Other libraries -->
 			<dependency>
@@ -569,7 +542,7 @@
 			<dependency>
 				<groupId>com.google.code.gson</groupId>
 				<artifactId>gson</artifactId>
-				<version>2.8.0</version>
+				<version>2.8.9</version>
 			</dependency>
 			<dependency>
 				<groupId>org.apache.httpcomponents</groupId>
@@ -585,17 +558,17 @@
 			<dependency>
 				<groupId>com.nimbusds</groupId>
 				<artifactId>nimbus-jose-jwt</artifactId>
-				<version>5.4</version>
+				<version>9.47</version>
 			</dependency>
 			<dependency>
 				<groupId>org.bouncycastle</groupId>
-				<artifactId>bcprov-jdk15on</artifactId>
-				<version>[1.52,)</version>
+			<artifactId>bcprov-jdk18on</artifactId>
+			<version>1.78.1</version>
 			</dependency>
 			<dependency>
 				<groupId>org.eclipse.persistence</groupId>
 				<artifactId>org.eclipse.persistence.core</artifactId>
-				<version>2.7.4</version>
+				<version>4.0.4</version>
 			</dependency>
 			<dependency>
 				<groupId>org.apache.commons</groupId>
@@ -608,31 +581,21 @@
 				<version>1.10.0</version>
 			</dependency>
 			
-			<!-- java11 -->
+			<!-- java21 -->
 			<dependency>
-			  <groupId>javax.annotation</groupId>
-			  <artifactId>javax.annotation-api</artifactId>
-			  <version>1.3.2</version>
+			  <groupId>jakarta.annotation</groupId>
+		  <artifactId>jakarta.annotation-api</artifactId>
+		  <version>3.0.0</version>
 			</dependency>
 			<dependency>
 				<groupId>jakarta.xml.bind</groupId>
 				<artifactId>jakarta.xml.bind-api</artifactId>
-				<version>3.0.0</version>
+				<version>4.0.0</version>
 			</dependency>
-			<dependency>
-	    		<groupId>javax.xml.bind</groupId>
-	    		<artifactId>jaxb-api</artifactId>
-	    		<version>2.3.1</version>
-			</dependency>
-			<dependency>
-			    <groupId>javax.activation</groupId>
-			    <artifactId>activation</artifactId>
-			    <version>1.1</version>
-			</dependency>
-			<dependency>
+		<dependency>
 			    <groupId>org.glassfish.jaxb</groupId>
 			    <artifactId>jaxb-runtime</artifactId>
-			    <version>2.3.0-b170127.1453</version>
+			    <version>4.0.5</version>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>
@@ -640,8 +603,8 @@
 
 	<dependencies>
 		<dependency>
-			<groupId>junit</groupId>
-			<artifactId>junit</artifactId>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.easymock</groupId>
@@ -659,23 +622,24 @@
 		</dependency>
 		<dependency>
 			<groupId>org.mockito</groupId>
-			<artifactId>mockito-all</artifactId>
+			<artifactId>mockito-core</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>org.slf4j</groupId>
-			<artifactId>slf4j-jdk14</artifactId>
+			<groupId>ch.qos.logback</groupId>
+			<artifactId>logback-classic</artifactId>
+			<scope>test</scope>
 		</dependency>
 		<dependency>
 			<groupId>org.slf4j</groupId>
 			<artifactId>jcl-over-slf4j</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>javax.servlet</groupId>
-			<artifactId>servlet-api</artifactId>
+			<groupId>jakarta.servlet</groupId>
+			<artifactId>jakarta.servlet-api</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>javax.servlet.jsp</groupId>
-			<artifactId>jsp-api</artifactId>
+			<groupId>jakarta.servlet.jsp</groupId>
+			<artifactId>jakarta.servlet.jsp-api</artifactId>
 		</dependency>
 	</dependencies>
 

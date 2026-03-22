@@ -24,7 +24,7 @@ import java.net.URISyntaxException;
 import java.util.Map;
 import java.util.Map.Entry;
 
-import org.apache.http.client.utils.URIBuilder;
+import org.springframework.web.util.UriComponentsBuilder;
 import org.mitre.jwt.encryption.service.JWTEncryptionAndDecryptionService;
 import org.mitre.jwt.signer.service.impl.JWKSetCacheService;
 import org.mitre.oauth2.model.RegisteredClient;
@@ -92,11 +92,11 @@ public class EncryptedAuthRequestUrlBuilder implements AuthRequestUrlBuilder {
 		encryptor.encryptJwt(jwt);
 
 		try {
-			URIBuilder uriBuilder = new URIBuilder(serverConfig.getAuthorizationEndpointUri());
-			uriBuilder.addParameter("request", jwt.serialize());
+			UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromUriString(serverConfig.getAuthorizationEndpointUri());
+			uriBuilder.queryParam("request", jwt.serialize());
 
 			// build out the URI
-			return uriBuilder.build().toString();
+			return uriBuilder.build().toUriString();
 		} catch (URISyntaxException e) {
 			throw new AuthenticationServiceException("Malformed Authorization Endpoint Uri", e);
 		}

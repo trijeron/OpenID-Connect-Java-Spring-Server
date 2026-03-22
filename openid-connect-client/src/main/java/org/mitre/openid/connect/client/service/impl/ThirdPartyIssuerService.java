@@ -24,10 +24,10 @@ import java.net.URISyntaxException;
 import java.util.HashSet;
 import java.util.Set;
 
-import javax.annotation.PostConstruct;
-import javax.servlet.http.HttpServletRequest;
+import jakarta.annotation.PostConstruct;
+import jakarta.servlet.http.HttpServletRequest;
 
-import org.apache.http.client.utils.URIBuilder;
+import org.springframework.web.util.UriComponentsBuilder;
 import org.mitre.openid.connect.client.model.IssuerServiceResponse;
 import org.mitre.openid.connect.client.service.IssuerService;
 import org.springframework.security.authentication.AuthenticationServiceException;
@@ -71,11 +71,11 @@ public class ThirdPartyIssuerService implements IssuerService {
 			try {
 				// otherwise, need to forward to the account chooser
 				String redirectUri = request.getRequestURL().toString();
-				URIBuilder builder = new URIBuilder(accountChooserUrl);
+				UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(accountChooserUrl);
 
-				builder.addParameter("redirect_uri", redirectUri);
+				builder.queryParam("redirect_uri", redirectUri);
 
-				return new IssuerServiceResponse(builder.build().toString());
+				return new IssuerServiceResponse(builder.build().toUriString());
 
 			} catch (URISyntaxException e) {
 				throw new AuthenticationServiceException("Account Chooser URL is not valid", e);

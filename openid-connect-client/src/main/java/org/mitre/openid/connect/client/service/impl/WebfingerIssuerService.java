@@ -24,21 +24,20 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.ExecutionException;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
-import org.apache.http.client.HttpClient;
-import org.apache.http.client.utils.URIBuilder;
-import org.apache.http.impl.client.HttpClientBuilder;
+
 import org.mitre.discovery.util.WebfingerURLNormalizer;
 import org.mitre.openid.connect.client.model.IssuerServiceResponse;
 import org.mitre.openid.connect.client.service.IssuerService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
+
 import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponents;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import com.google.common.base.Strings;
 import com.google.common.cache.CacheBuilder;
@@ -95,11 +94,7 @@ public class WebfingerIssuerService implements IssuerService {
 	private boolean forceHttps = true;
 
 	public WebfingerIssuerService() {
-		this(HttpClientBuilder.create().useSystemProperties().build());
-	}
-
-	public WebfingerIssuerService(HttpClient httpClient) {
-		issuers = CacheBuilder.newBuilder().build(new WebfingerIssuerFetcher(httpClient));
+		issuers = CacheBuilder.newBuilder().build(new WebfingerIssuerFetcher());
 	}
 
 	/* (non-Javadoc)
@@ -208,19 +203,14 @@ public class WebfingerIssuerService implements IssuerService {
 	 *
 	 */
 	private class WebfingerIssuerFetcher extends CacheLoader<String, LoadingResult> {
-		private HttpComponentsClientHttpRequestFactory httpFactory;
 		private JsonParser parser = new JsonParser();
-
-		WebfingerIssuerFetcher(HttpClient httpClient) {
-			this.httpFactory = new HttpComponentsClientHttpRequestFactory(httpClient);
-		}
 
 		@Override
 		public LoadingResult load(String identifier) throws Exception {
 
 			UriComponents key = WebfingerURLNormalizer.normalizeResource(identifier);
 
-			RestTemplate restTemplate = new RestTemplate(httpFactory);
+			RestTemplate restTemplate = new RestTemplate();
 			// construct the URL to go to
 
 			String scheme = key.getScheme();
@@ -239,21 +229,21 @@ public class WebfingerIssuerService implements IssuerService {
 			}
 
 			// do a webfinger lookup
-			URIBuilder builder = new URIBuilder(scheme
+			UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(scheme
 					+ key.getHost()
 					+ (key.getPort() >= 0 ? ":" + key.getPort() : "")
 					+ Strings.nullToEmpty(key.getPath())
 					+ "/.well-known/webfinger"
 					+ (Strings.isNullOrEmpty(key.getQuery()) ? "" : "?" + key.getQuery())
 					);
-			builder.addParameter("resource", identifier);
-			builder.addParameter("rel", "http://openid.net/specs/connect/1.0/issuer");
+			builder.queryParam("resource", identifier);
+			builder.queryParam("rel", "http://openid.net/specs/connect/1.0/issuer");
 
 			try {
 
 				// do the fetch
-				logger.info("Loading: " + builder.toString());
-				String webfingerResponse = restTemplate.getForObject(builder.build(), String.class);
+				logger.info("Loading: " + builder.build().toUriString());
+				String webfingerResponse = restTemplate.getForObject(builder.build().toUriString(), String.class);
 
 				JsonElement json = parser.parse(webfingerResponse);
 

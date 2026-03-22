@@ -24,7 +24,7 @@ import java.net.URISyntaxException;
 import java.util.Map;
 import java.util.Map.Entry;
 
-import org.apache.http.client.utils.URIBuilder;
+import org.springframework.web.util.UriComponentsBuilder;
 import org.mitre.oauth2.model.RegisteredClient;
 import org.mitre.openid.connect.client.service.AuthRequestUrlBuilder;
 import org.mitre.openid.connect.config.ServerConfiguration;
@@ -49,28 +49,28 @@ public class PlainAuthRequestUrlBuilder implements AuthRequestUrlBuilder {
 	public String buildAuthRequestUrl(ServerConfiguration serverConfig, RegisteredClient clientConfig, String redirectUri, String nonce, String state, Map<String, String> options, String loginHint) {
 		try {
 
-			URIBuilder uriBuilder = new URIBuilder(serverConfig.getAuthorizationEndpointUri());
-			uriBuilder.addParameter("response_type", "code");
-			uriBuilder.addParameter("client_id", clientConfig.getClientId());
-			uriBuilder.addParameter("scope", Joiner.on(" ").join(clientConfig.getScope()));
+			UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromUriString(serverConfig.getAuthorizationEndpointUri());
+			uriBuilder.queryParam("response_type", "code");
+			uriBuilder.queryParam("client_id", clientConfig.getClientId());
+			uriBuilder.queryParam("scope", Joiner.on(" ").join(clientConfig.getScope()));
 
-			uriBuilder.addParameter("redirect_uri", redirectUri);
+			uriBuilder.queryParam("redirect_uri", redirectUri);
 
-			uriBuilder.addParameter("nonce", nonce);
+			uriBuilder.queryParam("nonce", nonce);
 
-			uriBuilder.addParameter("state", state);
+			uriBuilder.queryParam("state", state);
 
 			// Optional parameters:
 			for (Entry<String, String> option : options.entrySet()) {
-				uriBuilder.addParameter(option.getKey(), option.getValue());
+				uriBuilder.queryParam(option.getKey(), option.getValue());
 			}
 
 			// if there's a login hint, send it
 			if (!Strings.isNullOrEmpty(loginHint)) {
-				uriBuilder.addParameter("login_hint", loginHint);
+				uriBuilder.queryParam("login_hint", loginHint);
 			}
 
-			return uriBuilder.build().toString();
+			return uriBuilder.build().toUriString();
 
 		} catch (URISyntaxException e) {
 			throw new AuthenticationServiceException("Malformed Authorization Endpoint Uri", e);
